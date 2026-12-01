@@ -14,6 +14,7 @@
  * 环境变量：
  *   AIIG_DATA_URL      演示环境地址，默认 http://127.0.0.1:5288/admin/data/app
  *   AIIG_SHOTS_OUT     输出目录，默认 public/screenshots/data
+ *   AIIG_SHOTS_ONLY    只出其中一段。现在只认 handoff（流转记录三张图），别的图和 manifest 不动
  */
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -24,6 +25,8 @@ import { deflateSync } from "node:zlib";
 import { CaptureError, die, launch } from "./lib/cdp.mjs";
 
 const BASE = (process.env.AIIG_DATA_URL ?? "http://127.0.0.1:5288/admin/data/app").replace(/\/+$/, "");
+const ONLY = process.env.AIIG_SHOTS_ONLY ?? "";
+if (ONLY && ONLY !== "handoff") throw new Error(`AIIG_SHOTS_ONLY 只认 handoff，收到 ${ONLY}`);
 const OUT = process.env.AIIG_SHOTS_OUT
   ? new URL(`file:///${process.env.AIIG_SHOTS_OUT.replace(/\\/g, "/")}/`)
   : new URL("../../public/screenshots/data/", import.meta.url);
@@ -330,6 +333,40 @@ async function main() {
     done.push(`${file.padEnd(26)} ${String(buffer.length).padStart(8)} B`);
     process.stdout.write(`[screenshots] ${file}\n`);
   };
+
+  /* 流转记录（数据仓台账 §二十九，2026-12-01）：检测 v3 模块的「流转记录」标签、撤回对话框、
+     「我的流转」页。演示数据里这个模块登记过四条流转，其中一条已撤回。撤回对话框只拍不提交。 */
+  const captureHandoffs = async () => {
+    await page.goto(`${BASE}/projects/${PROJECT_ID}/modules/${DET_MODULE_ID}?tab=handoff`, { settle: 2500 });
+    await until("这个模块交过的交付物");
+    await until("优化自测报告");
+    await sleep(2500);
+    // 这页在 .app-content 里滚，截一块之前先把它滚进视口，裁剪框才算得对。
+    await act(`(() => {
+      const panel = document.querySelector('section[aria-label="流转记录清单"]');
+      if (!panel) return "找不到流转记录清单";
+      panel.scrollIntoView({ block: "start" });
+      return true;
+    })()`, "滚到流转记录清单");
+    await shot("web-handoffs.png", { settle: 600, only: 'section[aria-label="流转记录清单"]' });
+    await act(`(() => {
+      const entry = [...document.querySelectorAll(".handoff-panel li, .handoff-panel article")]
+        .find((item) => item.textContent.includes("方案评审文档"));
+      const button = entry && [...entry.querySelectorAll("button")].find((b) => b.textContent.trim() === "撤回");
+      if (!button) return "找不到「方案评审文档」那条的撤回按钮";
+      button.click();
+      return true;
+    })()`, "点「方案评审文档」那条的撤回");
+    await until("撤回这条流转");
+    await fill("撤回原因", "方案改成 v2 了，重新登记");
+    await shot("web-handoff-retract.png", { clean: false, settle: 500, only: '[role="dialog"]' });
+    await click("取消");
+    await click("我的流转", false);
+    await until("你在各个项目登记过的研发流转");
+    await until("方案评审文档");
+    await sleep(800);
+    await shot("web-my-handoffs.png");
+  };
   const toModule = async () => {
     await click("返回数据中心");
     await until("登记数据");
@@ -353,6 +390,11 @@ async function main() {
 
   try {
     await page.addInitScript(HELPERS);
+    if (ONLY === "handoff") {
+      await captureHandoffs();
+      process.stdout.write(`\n[screenshots] 只出流转记录 ${done.length} 张\n` + done.map((line) => `  ${line}\n`).join(""));
+      return;
+    }
 
     await page.goto(`${BASE}/projects`, { settle: 1500 });
     await until("CE 检测");
@@ -853,6 +895,7 @@ async function main() {
     await until("夜景-加强");
     await sleep(800);
     await shot("web-my-stars.png");
+    await captureHandoffs();
   } finally {
     await page.close();
   }

@@ -1,4 +1,4 @@
-import { Code, DocPage, Figure, Note, pageHref } from "../doc-kit";
+import { Code, DocPage, Figure, Maintainer, Note, pageHref } from "../doc-kit";
 import { SkillCatalog } from "../skill-catalog";
 
 export const architecture: DocPage = {
@@ -86,7 +86,7 @@ export const skills: DocPage = {
     },
     {
       id: "catalog", title: "浏览 Skill 目录",
-      body: <><p>目录直接读取 Wildskills 仓库中全部 <code>SKILL.md</code> 的元数据。先搜索名称、用途或关键词，再按需展开对应类别。</p><SkillCatalog /></>,
+      body: <><p>目录直接读取 Wildskills 仓库中全部 <code>SKILL.md</code> 的元数据。先搜索名称、用途或关键词，再按需展开对应类别。</p><SkillCatalog /><Maintainer><p>目录数据 <code>app/wildskills-data.ts</code> 由脚本从 Wildskills 的 main 生成，不手改。技能库合进新技能、发新版安装器之前跑一次：<code>npm run sync:wildskills -- --repo ../Wildskills</code>；只核对不写加 <code>--check</code>。Wildskills 里的嵌套仓（external/）要先 <code>git submodule update --init</code>。</p></Maintainer></>,
     },
     {
       id: "add", title: "增加或升级 Skill",

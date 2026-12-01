@@ -485,11 +485,81 @@ export const wildSkills: WildSkill[] = [
     "href": "https://github.com/BST-AII/Wildskills/blob/main/external/prd-debate/SKILL.md"
   },
   {
+    "name": "alg-selftest-report",
+    "description": "算法效果对比与自测报告。所有用自然语言提出的对比、自测、回归需求都走这里；默认按轻量的一次性对拍处理（两个结果目录 → 评审报告），只有用户明确要「开一轮」「登记版本」「建基准」「存档」时才进入迭代模式（流程见 /algorithm-version-compare）。当用户说「生成自测报告」「出个自测报告」「对比新旧结果」「比一下效果」「跑一下回归」「跑一下看看」「验证性能优化没改变效果」「算个 PSNR 看看」「这版改动影响了多少场景」「开一轮调参」「登记这版」「收尾出报告」，或改完算法要量化评估影响面时使用；用户说「对外发」「发给其他组」「飞书上的自测报告」，或贴来报告页「导出对外报告」给的那句话时，出飞书对外报告（照团队模板「算法自测报告」，export_external.py）。用户说「出个对比报告」「和对比机比」「和 iPhone / 竞品比」「几台手机一起比」，或要比的不是旧版 / 新版时，出对比报告（2～3 列并排，列名自定，每列单独 1–5 分并标效果问题，compare_report.py，可导出飞书）。能力：评审报告（原/新两图并排、按住 S 看差异、缩放联动、键盘逐场景打改善/持平/变差、填结论、保存与导出都在这一页）；差异默认用像素差直方图统计，加亮度变化和通道互换探针，PSNR/SSIM/ΔE 问过用户才算（--fidelity）；全场景差异量级与亮度方向分布；防假绿（同目录、全一致、残留文件、噪声地板）。迭代模式（iterate.py）：登记代码库(git/svn)/参数/测试集/仿真方式，代码按版本存档，结果按「代码+参数+测试集」缓存，抓出漏仿、只跑一半、结果被改动。效果好坏只由用户打分，工具和 Claude 都不判定、不推理。支持 PNG/JPG/BMP、NV21/NV12/I420/YV12 裸 YUV（格式必须由用户指明）、16bit/PFM；Bayer RAW 先用 raw2png.py 转 PNG（CFA 顺序必须核实）。不负责跑算法本身（只吃已有的输出），不负责单张图的深度 debug（走 pipeline-report）。",
+    "category": "algo-eval",
+    "path": "skills/algo-eval/alg-selftest-report/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/algo-eval/alg-selftest-report/SKILL.md"
+  },
+  {
+    "name": "algorithm-version-compare",
+    "description": "正式调参迭代的引导式流程，只在用户手敲 /algorithm-version-compare 时运行；用户用自然语言提的对比、自测、回归需求（如「跑一下看看」「出个自测报告」「开一轮调参」）一律不要自动用本 skill，交给 alg-selftest-report。由你（Claude）用 AskUserQuestion 弹出选项让用户点选和填写，然后代替用户执行 alg-selftest-report 的命令——用户全程不需要自己敲 python 命令行。两个分支：迭代初始化（登记代码库/参数/测试集/仿真命令、建基准）、版本归档比较（登记新版本 + 出评审报告：两图并排按 S 看差异、逐场景打分、填结论、保存、导出对外飞书文档都在这一页）。",
+    "category": "algo-eval",
+    "path": "skills/algo-eval/algorithm-version-compare/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/algo-eval/algorithm-version-compare/SKILL.md"
+  },
+  {
+    "name": "bst-code-review",
+    "description": "Use when reviewing local BST image-algorithm source changes limited to .cpp, .cc, .c, .h, and .hpp, primarily in Git (HEAD to working tree) and automatically in SVN (per-node BASE to working copy) when the target is not in a Git worktree. Validates the affected Android NDK target through project .mk files and generates an auditable _sucess or _fail report.",
+    "category": "code-quality",
+    "path": "skills/code-quality/bst-code-review/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/code-quality/bst-code-review/SKILL.md"
+  },
+  {
+    "name": "gpt-image-edit-codex-exec",
+    "description": "用于批量增强/修复一整批图片（人脸复原、去噪、去压缩伪影、提升质感等）、让 Claude 调度 `scripts/run_batch.py` 分片跑 `codex exec` 子进程、用子进程里 Codex 内置 `image_gen` 工具逐张做 edit 时使用。走 Codex 订阅额度，不需要 API key；要走 pikso 的 gpt-image-2 HTTP 接口（需要 `PIKSO_KEY`）时用同组的 `gpt-image-edit`，不用本 skill。判断怎么定输入/输出目录和 提示词文件、怎么先小批量试跑再全量跑、怎么读状态 JSON 和最终报告、怎么 识别\"内容审核拦截\"和\"输出尺寸变化\"这两类不是 bug 的结果、怎么写/换一份新 的提示词。典型触发：\"批量把这个数据集的图用 image_gen 修一遍清晰度\"\"这批 人脸照片太糊了批量复原一下，身份要保持不变\"\"用 codex 的 image_gen 批量去噪 这几万张图\"。不负责：单张图的临时生成/编辑（直接用 Codex 内置 `imagegen` skill 或 `image_gen` 工具本身即可，不需要走调度器）、生成全新/无关的图片 （这是对已有图做 edit，不是 generate）、非图片数据的批处理、PSNR/SSIM 之类 的客观指标评估（见 `image-evaluating` skill）。",
+    "category": "data",
+    "path": "skills/data/gpt-image-edit-codex-exec/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/data/gpt-image-edit-codex-exec/SKILL.md"
+  },
+  {
+    "name": "gpt-image-edit",
+    "description": "调 pikso 的 gpt-image-2 图像编辑接口做图生图（一张图 + 提示词 → 一张新图），主要用来批量修复人脸 crop、造 FaceSR 的 GT：画质很差的人脸用提示词 p02，较清晰的人脸用 p03；通用场景照片偏清理用 p06、偏增强用 p07；用户也可以给新提示词。负责：选提示词、单张试图、整个目录批量出图（并发、按内容去重、断点续跑、逐张日志）、可选的眉毛去白点后处理（despeck）、整理成 GT 目录（每张原图对应一个同名 .png 和 .prompt.txt，外加提示词原文和 source_manifest.csv）、核对、估算耗时、接口报错和故障排查。用户说「用 p02 / p03 修复这个目录」「用 gpt 修一下这些图」「这个提示词保存好，用它修这批图」「图生图」「gpt-image-2」「pikso」「出 GT」「造 GT」「跑一批 gpt 修复」「换 flare / sunburst 模型试试」「接口是不是挂了」「502 了」「眉毛里有白点/亮点」「despeck」「去斑点」时使用，即使没提 skill 名字也用它。不负责：判断修复效果好坏（交给用户看图）、不带输入图的文生图。",
+    "category": "data",
+    "path": "skills/data/gpt-image-edit/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/data/gpt-image-edit/SKILL.md"
+  },
+  {
+    "name": "npu-deploy-report",
+    "description": "用于把 `npu-ptq` 走完「定稿」步骤后的 records 目录（records 根目录/模型/芯片/final/final.json 及其引用的各项产出）整理成一份面向业务方的部署报告草稿时用这个 skill。只读——不跑任何 转换/编译/设备评估，只核对、汇总、画图。先用 `scripts/check_artifacts.py` 核对必需 产出是否齐全，缺任何一项必需产出就停下来列清单、不编数字；核对通过后按固定章节模板 （`references/template.md`）逐节整理，图表规格见 `references/figures.md`。发布目标 （比如某个 wiki 父节点）由调用方给出，本 skill 本身不关心发布渠道，只产出一份本地 Markdown/XML 草稿供调用方审阅后再发布。不负责：PTQ 固定部署/测速/精度排查主流程 （走 `../npu-ptq`、`../npu-ptq-precision-debug`）；QAT 训练本身（模型训练项目的工作）； 草稿本身发往哪个平台、以什么格式最终发布（调用方指定别的工具/skill 来做）。",
+    "category": "deployment",
+    "path": "skills/deployment/npu-deploy-report/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/deployment/npu-deploy-report/SKILL.md"
+  },
+  {
+    "name": "npu-ptq-precision-debug",
+    "description": "用于 `npu-ptq` 这个 skill 的任一精度 gate 没过、或 PTQ 之后的精度数字看起来 不对时（FP32 直通没过、BF16/整数量化精度塌陷、设备输出异常、改了编译/ 运行期 flag 后精度变化）的方法论和判断标准：按**查模型 → 查配置（含测量 链路）→ 深入分析**三段排查，每段给检查项、判断标准、什么时候该停下来问 用户，不是教程——量化本身的概念不在这里重复讲解，假定调用方已具备这些 基础知识。不负责：PTQ 固定部署/测速主流程（走 `npu-ptq`）；QAT 训练本身 （PTQ 排查完确认要上 QAT 后，训练是模型项目自己的工作）；纯 TFLite CPU/GPU/NNAPI 测速（走 `tflite-ondevice-benchmark`）。",
+    "category": "deployment",
+    "path": "skills/deployment/npu-ptq-precision-debug/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/deployment/npu-ptq-precision-debug/SKILL.md"
+  },
+  {
+    "name": "npu-ptq",
+    "description": "用于给一个已经训练好的 PyTorch 模型，在手机 NPU 上跑通训练后量化（PTQ）部署、 测速度、测精度时，判断该走哪一步、什么时候该停下来问人、怎么留痕。首版只支持 联发科 MT6899（`references/mt6899.md`），覆盖从模型导出、模型改动清单、 FP32 直通校验、BF16 基线、整数 PTQ 转换、测速调优、结果归档的完整固定 主流程；精度不达标时转交 `../npu-ptq-precision-debug` 排查。不负责：QAT 训练本身（PTQ 做完发现精度不够、需要上 QAT 时，这是模型训练项目自己的 工作，不在本 skill 范围）；模型结构改写/算子导出适配（比如 把 5D reshape 改写成编译器能识别的形式）——这类代码本身要写进调用方指定的 模型项目 PTQ 代码目录，本 skill 只说明\"什么时候需要改\"，不提供 改写本身的工具；纯 TFLite CPU/GPU/NNAPI 测速——已经转换好的 TFLite 文件只是想 测 CPU/GPU/NNAPI delegate 耗时（不涉及 NPU 专用 PTQ 转换链路），走 `tflite-ondevice-benchmark`。",
+    "category": "deployment",
+    "path": "skills/deployment/npu-ptq/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/deployment/npu-ptq/SKILL.md"
+  },
+  {
     "name": "doc-reader",
     "description": "读取本地 PDF / DOCX / PPTX / XLSX 四种文档格式,抽取文本并输出结构化 Markdown(默认)或纯文本。按扩展名自动派发:PDF 用 pdfplumber 抽文本+表格、pypdf 兜底;DOCX 用 python-docx(标题层级+表格);PPTX 用 python-pptx(逐页文本框+可选备注);XLSX 用 openpyxl 只读模式(逐 sheet 单元格→表格)。不做 OCR、不读扫描件/图片型 PDF、不解读图像图表、不做 XLSX 公式求值、不解密加密文档。触发:框架或用户需要读取上述文档格式内容(如\"读这个 PDF/Word/PPT/Excel\")且现有能力缺此格式解析时。依赖惰性自建隔离 venv,与框架 hook 解释器隔离。",
     "category": "doc-reader",
     "path": "skills/doc-reader/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/doc-reader/SKILL.md"
+  },
+  {
+    "name": "image-evaluating",
+    "description": "用于批量计算一批 lq/hq（或任意两版本）图片对的客观图像质量指标——PSNR/SSIM/ LPIPS/DISTS——并汇总成一份 CSV 时，判断怎么调用本目录内 `evaluate_images.py`、怎么拼参数、尺寸不一致/配对缺失时的行为。支持显式 lq/hq 路径（单文件或整个目录）与按文件名 pattern（单 `*` 通配符）配对两种 输入方式。依赖 Pillow + torch + pyiqa（见本目录 requirements.txt），用 调用方项目已有的 Python 环境运行。不做图片对齐、不解码 RAW/YUV、不生成 HTML 报告或 diff 可视化，只是 \"一批图片对 → 一份指标 CSV\"。",
+    "category": "image-analysis",
+    "path": "skills/image-analysis/image-evaluating/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/image-analysis/image-evaluating/SKILL.md"
+  },
+  {
+    "name": "face-crop",
+    "description": "用于从一批照片里检测人脸并裁出对齐的正方形人脸图（人脸复原/超分训练与评估数据 准备）时，判断怎么调用本目录 `scripts/face_crop.py` 的 crop / resize / warp 三个子命令、怎么选摆正方式（任意角度 vs 只转 90° 整数倍零重采样）和缩放方法 （area / bicubic / lanczos）、怎么读 `crops.csv`/`resized.csv`。检测器是 facexlib RetinaFace-R50，对齐到 FFHQ 5 点模板（facexlib / CodeFormer 同款）。 典型触发：\"把这批图的人脸裁出来\"\"裁成 128/512 的人脸块\"\"人脸不缩放原分辨率 裁出来\"\"换 lanczos 重新缩一版\"。不负责：数据集目录规范化与登记、人脸贴回原图、 超分推理、非人脸区域切块。",
+    "category": "image-processing",
+    "path": "skills/image-processing/face-crop/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/image-processing/face-crop/SKILL.md"
   },
   {
     "name": "prd-debate",
@@ -500,14 +570,14 @@ export const wildSkills: WildSkill[] = [
   },
   {
     "name": "workloop-idea-to-prd",
-    "description": "End-to-end product loop that turns a raw idea, concept, or verbal ask into a candidate PRD in our prd_spec §1 format. Orchestrates pm-skills (single-model) to draft and the self-authored prd-debate (pure Sonnet 5 adversarial debate) to harden, then merges and self-checks against the prd_spec §5 veto list. Runs in two resumable phases (eval then synth) with the same inner three-way user gate as refine-prd (interaction parity). Use when the deliverable is a PRD and there is no existing PRD or draft to start from (idea-to-PRD, work-type",
+    "description": "End-to-end product loop that turns a raw idea, concept, or verbal ask into a candidate PRD in our prd_spec §1 format. Orchestrates pm-skills (single-model) to draft and the self-authored prd-debate (pure Sonnet 5 adversarial debate) to harden, then merges and self-checks against the prd_spec §5 veto list. Runs in two resumable phases (eval then synth) with the same inner three-way user gate as refine-prd (interaction parity). Use when the deliverable is a PRD and there is no existing PRD or draft to start from (idea-to-PRD, work-type #1). Not for refining an existing PRD (use workloop-refine-prd), not for non-PRD discussion, task breakdown, or research notes.",
     "category": "pm",
     "path": "skills/pm/workloop-idea-to-prd/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/pm/workloop-idea-to-prd/SKILL.md"
   },
   {
     "name": "workloop-refine-prd",
-    "description": "End-to-end product loop that refines an existing PRD or a half-finished requirements draft into a strengthened candidate PRD in our prd_spec §1 format. Orchestrates pm-skills (single-model) to analyze and supplement, and the self-authored prd-debate (pure Sonnet 5 adversarial debate) to harden, then merges over the starting draft and self-checks against the prd_spec §5 veto list. Runs in two resumable phases (eval then synth) with an inner three-way user gate on findings. Use when the deliverable is a PRD and a PRD-level starting point already exists (refine-PRD, work-types",
+    "description": "End-to-end product loop that refines an existing PRD or a half-finished requirements draft into a strengthened candidate PRD in our prd_spec §1 format. Orchestrates pm-skills (single-model) to analyze and supplement, and the self-authored prd-debate (pure Sonnet 5 adversarial debate) to harden, then merges over the starting draft and self-checks against the prd_spec §5 veto list. Runs in two resumable phases (eval then synth) with an inner three-way user gate on findings. Use when the deliverable is a PRD and a PRD-level starting point already exists (refine-PRD, work-types #2 #3 #4). Not for building a PRD from a bare idea (use workloop-idea-to-prd), not for non-PRD discussion or task breakdown.",
     "category": "pm",
     "path": "skills/pm/workloop-refine-prd/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/pm/workloop-refine-prd/SKILL.md"
@@ -535,7 +605,7 @@ export const wildSkills: WildSkill[] = [
   },
   {
     "name": "governance-pr",
-    "description": "把本地改过的治理框架(.governance/AIIGovernance→lite)与技能(.governance/Wildskills→main)内容回流成 PR。能把\"改了还没提交\"和\"游离 HEAD 没有上游\"这两种最常见的现场直接变成可提的分支；熵检查 fail-closed；commit message 不代写，必须由用户定；没有直推权限就回退到 fork。默认 dry-run，--apply 才动手。触发：手动（用户说\"把我的改动提上去\"\"提个 PR\"之类）。",
+    "description": "把本地改过的治理框架(.governance/AIIGovernance→lite)与技能(.governance/Wildskills→main)内容回流成 PR。能把\"改了还没提交\"和\"游离 HEAD 没有上游\"这两种最常见的现场直接变成可提的分支；commit message 不代写，必须由用户定；没有直推权限就回退到 fork。默认 dry-run，--apply 才动手。触发：手动（用户说\"把我的改动提上去\"\"提个 PR\"之类）。",
     "category": "version-mgmt",
     "path": "skills/version-mgmt/governance-pr/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/version-mgmt/governance-pr/SKILL.md"
@@ -546,5 +616,12 @@ export const wildSkills: WildSkill[] = [
     "category": "version-mgmt",
     "path": "skills/version-mgmt/vendor-update-check/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/version-mgmt/vendor-update-check/SKILL.md"
+  },
+  {
+    "name": "t50-pixsmart-test",
+    "description": "酷比 T50 长焦测试图（手机 dump 的 pixsmart_mfsr 文件夹，里面每个时间文件夹有 6 帧 mfsr-in-s2-4096x3072-*.yuv）用 YUV3DDNSTestOpt exe 跑本地仿真：检查数据、.yuv 改名 .nv21、生成测试 bat（中文路径自动 subst）、跑 exe、检查每组 result/merged/DNSed/SharpestFrame 四张输出。用户说\"T50 测试图生成 bat\"\"pixsmart_mfsr 跑一下 exe\"\"T50 这批图出 result\"\"照 kubiT50_zoomsr 那个 bat 再来一批\"，或 /t50-pixsmart-test 时用。只覆盖 T50 长焦 s2，其他设备/主摄不适用。",
+    "category": "zoomsr",
+    "path": "skills/zoomsr/t50-pixsmart-test/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/zoomsr/t50-pixsmart-test/SKILL.md"
   }
 ];
