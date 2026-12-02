@@ -18,6 +18,18 @@ const labels: Record<string, string> = {
   "skill-creator": "Skill 开发",
   "version-mgmt": "版本与治理",
   "external": "外部扩展",
+  // 研发流转（2026-12-01）
+  "solution": "解决方案",
+  "optimization": "性能优化",
+  "algo-eval": "算法自测",
+  "iq": "IQ 评测",
+  "code-quality": "代码质量",
+  // 团队成员 11 月加的
+  "data": "数据生成",
+  "deployment": "端侧部署",
+  "image-analysis": "图像评测",
+  "image-processing": "图像处理",
+  "zoomsr": "ZoomSR 测试",
 };
 
 const briefDescription = (value: string) => {
