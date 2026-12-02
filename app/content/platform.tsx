@@ -348,7 +348,7 @@ export const dataPlatform: DocPage = {
           <li>技能库跟着安装包走，以后重跑一次「只装数据工具」就是升级。</li>
         </ul>
         <Figure src="screenshots/installer/data_tools.png" alt="「只装数据工具」页：将写入的内容列表最后一条写着勾了技能库时会链进个人技能目录、写流转服务；下面是默认勾上的「同时装 Wildskills 技能库」勾选框和说明" caption="「只装数据工具」页的技能库勾选框（v0.3.98 起），默认勾上。" source="installer-stub" />
-        <p><b>个人目录里的旧副本。</b>以前照飞书说明页把技能拷进 <code>~/.claude/skills</code> 的，同名时 Claude Code 先用这份旧的，技能库的链接也放不进去。装完以后完成页会列出这些目录，带它的版本和技能库的版本，每行一个勾选框，默认都不勾；勾了的挪到同级的 <code>skills-backup</code> 文件夹，不删除。你自己放的、名字不一样的技能不受影响。</p>
+        <p><b>个人目录里的旧副本。</b>以前照飞书说明页把技能拷进 <code>~/.claude/skills</code> 的，同名时 Claude Code 先用这份旧的，技能库的链接也放不进去。装完以后完成页会列出这些目录，带它的版本和技能库的版本，每行一个勾选框，默认都不勾；勾了的挪到同级的 <code>skills-backup</code> 文件夹，不删除。v0.3.99 起挪完马上换成技能库那份（v0.3.98 挪完那一格是空的，要再装一次）。你自己放的、名字不一样的技能不受影响。</p>
         <Matrix
           head={["写入位置", "内容"]}
           rows={[
