@@ -17,6 +17,19 @@ export type ReleaseNote = {
 };
 
 export const releaseNotes: Record<string, ReleaseNote> = {
+  "0.3.98": {
+    summary:
+      "新功能版本：研发流转服务，「只装数据工具」可以同时装 Wildskills 技能库，交付物可以登记到数据中台。后台同步程序升到 0.4.30，MCP 工具从 32 个变成 33 个，治理框架没有变；技能库多了 5 个研发流转技能。",
+    highlights: [
+      "研发流转服务：AI 知道公司研发怎么流转（需求 → 解决方案 → 算法自测 → IQ 评测 → 验收与归档），每个交付物用哪个技能出，交给下一步要满足什么。说「出个优化自测报告」，它先查该用哪个技能再做；问「自测完交给谁」，它照流转表原文答；问「技能装好了吗」，它去查。Claude Code 里这个服务叫 aiigovernance-handoff，第一次出现时会问要不要启用，选启用。",
+      "「只装数据工具」多了一个勾选项「同时装 Wildskills 技能库」，默认勾上。勾了就把全部技能装进个人技能目录，本机有 Codex 的也装一份给 Codex；版本与治理那一组离开治理框架用不了，不装。以后重跑一次「只装数据工具」就是升级技能库。",
+      "以前照飞书说明页把技能拷进个人目录的，装完以后完成页会列出这些旧副本，带它的版本和技能库的版本。同名时 Claude Code 先用个人目录里的，不挪走就一直是旧版。勾了的挪到旁边的 skills-backup 文件夹，不删除；默认都不勾。",
+      "交付物做完，AI 会问要不要把这次流转登记到数据中台的某个模块下，你说是才写。网页上模块页的「流转记录」和左侧「我的流转」可以看，登记错了可以撤回。",
+      "修复：Linux、macOS 上卸掉最后一个项目时，会把「只装数据工具」一起弄坏。现在数据工具还在就不删它要用的运行环境。",
+      "技能库：新加 tech-review-doc（方案评审文档）、root-cause-analysis（根因分析）、perf-mem-entry-exit-standard（性能内存准入准出）、algo-opt-selftest（优化自测报告）、iq-report-title-completeness-check（IQ 评测报告完整性检查）；bst-code-review 从 2.3.1 升到 2.4.4，alg-selftest-report、algorithm-version-compare 从 1.3 升到 1.3.1。",
+      "升级前就开着的 Claude Code 会话还是旧程序，升级后重开一次会话。",
+    ],
+  },
   "0.3.97": {
     summary:
       "修复版本：Linux 新系统上装不上开机自启。后台同步程序还是 0.4.29，治理框架没有变，MCP 工具还是 32 个；技能库里两个算法自测技能升到 1.3。",

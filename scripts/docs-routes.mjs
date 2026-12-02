@@ -6,6 +6,7 @@ export const docsRoutes = [
   { slug: "architecture", path: "/architecture/", title: "治理框架如何工作" },
   { slug: "laws", path: "/laws/", title: "任务会加载哪些规则" },
   { slug: "skills", path: "/skills/", title: "使用和管理 Skills" },
+  { slug: "handoff", path: "/handoff/", title: "研发流转与技能" },
   { slug: "console", path: "/console/", title: "使用管理平台" },
   { slug: "account", path: "/account/", title: "账号、角色与访问权限" },
   { slug: "mcp", path: "/mcp/", title: "在会话中检索团队知识" },
