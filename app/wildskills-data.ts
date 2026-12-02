@@ -562,6 +562,27 @@ export const wildSkills: WildSkill[] = [
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/image-processing/face-crop/SKILL.md"
   },
   {
+    "name": "iq-report-title-completeness-check",
+    "description": "按固定七个必查蓝色章节标题检查 IQ、影像质量或算法效果评测报告，判断每节是否含具体文字、表格或有效图片，并可将含 Skill 版本的检查结果放到文档最前方。支持本地 PDF、PPTX、DOCX、Markdown，以及飞书 Docx/Wiki URL 或 token。用户要求标题完整性验收、区分有标题但无内容、生成带检查首页的副本、检查或回写飞书云文档时使用。",
+    "category": "iq",
+    "path": "skills/iq/iq-report-title-completeness-check/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/iq/iq-report-title-completeness-check/SKILL.md"
+  },
+  {
+    "name": "algo-opt-selftest",
+    "description": "算法阶段性优化后的自测归档与交接。当需要对算法库某次迭代做性能/内存自测、把耗时与内存峰值数据连同机器状态一起归档、并生成统一格式的《优化自测报告》（Markdown + Word）交付给后续测试同事时使用。首次执行会先用卡片问清仿真脚本、进程名、耗时关键字、bypass 命令、配置文件目录、仿真输入图六项接入信息；耗时与内存峰值由本 skill 在真机上自动测试（每个指标至少 10 次取平均），机器状态自动采集、无法自动判定的项在测试完成后提示确认，内置字段校验、材料留档（SHA256）与双格式渲染。触发场景：用户说\"做个优化自测报告/自测归档/性能数据归档/把这次优化的耗时内存记下来交给测试/填自测模板/帮我跑一下这个算法的耗时和内存\"，或需要对某算法版本做阶段性自测并沉淀可复现数据时。",
+    "category": "optimization",
+    "path": "skills/optimization/algo-opt-selftest/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/optimization/algo-opt-selftest/SKILL.md"
+  },
+  {
+    "name": "perf-mem-entry-exit-standard",
+    "description": "算法性能优化与内存优化的准入/准出标准，作为执行过程的指导思想。只定义准入条件、测量纪律、优化循环纪律、红线、准出条件与两份固定报告结构（性能优化方案/内存优化方案），不规定具体工具与实施步骤——具体实施由执行 agent 根据目标平台指导模型完成。Use when the user asks for performance optimization (性能优化、提速、降耗时) or memory optimization (内存优化、降内存、降峰值、OOM), sets a numeric target (如降10%、每轮10次取中位数), requires CPU/GPU 提频 profiling, distinguishes 单次init多次process vs 每次init+process+uninit（也写作 uinit）, or asks for the optimization report (平台信息、profiling分析、瓶颈、实施方案、进一步优化方案).",
+    "category": "optimization",
+    "path": "skills/optimization/perf-mem-entry-exit-standard/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/optimization/perf-mem-entry-exit-standard/SKILL.md"
+  },
+  {
     "name": "prd-debate",
     "description": "纯 Sonnet 5 原生的对抗式辩论编排，产出高质量产品文档（PRD）。Proposer 与 Reviewer 均为 Sonnet 5 子代理，靠角色 prompt 强分化制造对抗（Proposer 扩张覆盖、 Reviewer 锚否决清单只否不写），无外部 CLI / 外部模型 / API 依赖。适用于：创建 PRD、 复杂产品/策略多视角分析、结构化论证、方案优劣对比。不适用于：简单问题、代码评审、 单轮文档生成、技术架构设计。本 skill 通常被 workloop-idea-to-prd / workloop-refine-prd 编排调用，也可独立运行。",
     "category": "pm",
@@ -588,6 +609,20 @@ export const wildSkills: WildSkill[] = [
     "category": "skill-creator",
     "path": "skills/skill-creator/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/skill-creator/SKILL.md"
+  },
+  {
+    "name": "root-cause-analysis",
+    "description": "Investigate and explain the root cause of a software, runtime, configuration, image/video, rendering, ISP, or model-quality problem with an evidence-first workflow. Use whenever a user asks to locate a root cause, analyze an abnormal result or regression, compare current output against an expected/internal/competitor reference, diagnose a build/path/configuration failure, or turn an investigation into an RCA report. Require paired comparison evidence for visual or effect-quality problems; do not require images for build, dependency, path, permission, configuration, network, or startup failures. Before any environment, code, or hypothesis investigation, run the local RCA knowledge-base startup gate and record its JSON receipt; do not skip or silently replace this step with reasoning. Treat matches as candidate hypotheses requiring recipe verification, and archive accepted RCA records through the bundled local archiver.",
+    "category": "solution",
+    "path": "skills/solution/root-cause-analysis/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/solution/root-cause-analysis/SKILL.md"
+  },
+  {
+    "name": "tech-review-doc",
+    "description": "把一段方案讨论整理成飞书「技术方案总览」评审文档（按团队模板），先出本地 HTML 让用户勾选/审阅初版，确认后再用 lark-cli 写飞书。用户说「出方案评审文档」「写技术方案」「按模板出方案」「方案评审」「技术方案总览」「把刚才讨论的整理成方案文档」，或输入 /tech-review-doc 时使用。文档四部分：1 需求和 Roadmap（从 PDM 里程碑跟进多维表关联产品和里程碑，可多选，照抄验收标准/目标并摘录需求文档）、2 总览表、3 具体方案（问题→根本原因、目标/需求→关键假设）、4 时间计划。",
+    "category": "solution",
+    "path": "skills/solution/tech-review-doc/SKILL.md",
+    "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/solution/tech-review-doc/SKILL.md"
   },
   {
     "name": "commit-push",
