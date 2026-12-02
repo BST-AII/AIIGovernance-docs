@@ -17,6 +17,16 @@ export type ReleaseNote = {
 };
 
 export const releaseNotes: Record<string, ReleaseNote> = {
+  "0.3.97": {
+    summary:
+      "修复版本：Linux 新系统上装不上开机自启。后台同步程序还是 0.4.29，治理框架没有变，MCP 工具还是 32 个；技能库里两个算法自测技能升到 1.3。",
+    highlights: [
+      "Debian 13、Ubuntu 25.04、25.10 这类 systemd 257 的系统上，安装器起的 systemctl 会加载安装包里自带的旧 OpenSSL，报「libcrypto.so.3: version OPENSSL_3.4.0 not found」。于是「只装数据工具」装完提示后台程序没装上开机自启，重启后没做完的收发要在对话里再说一次才接着做；「安装到项目」整个装不上。现在安装器起系统命令时一律用系统自己的库。",
+      "Ubuntu 22.04、24.04 本来就不受影响，Windows、macOS 也不受影响，这几种系统不急着升。",
+      "在新系统上看到过这条警告的，装 0.3.97 后重跑一次「只装数据工具」或「安装到项目」，开机自启就补上了。",
+      "技能库：alg-selftest-report、algorithm-version-compare（算法自测报告、版本对比）从 1.2 升到 1.3，加了对比报告（和对比机或几版并排打分），同一个文件夹里按后缀区分版本。",
+    ],
+  },
   "0.3.96": {
     summary:
       "修复版本：两台 NAS 上同名的共享分清楚了。后台同步程序升到 0.4.29，治理框架没有变，MCP 工具还是 32 个，技能库多了 1 个技能。",
