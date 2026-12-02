@@ -41,38 +41,38 @@ export type ReleaseData = {
 };
 
 export const release: ReleaseData = {
-  version: "0.3.98",
-  tag: "installer-v0.3.98",
-  publishedAt: "2026-12-02T01:57:44Z",
+  version: "0.3.99",
+  tag: "installer-v0.3.99",
+  publishedAt: "2026-12-02T06:53:20Z",
   releaseDate: "2026-12-02",
   assets: [
     {
       platform: "Windows x64",
-      file: "AIIGovernance-Setup-installer-v0.3.98.exe",
-      sha256: "8de4b5a71ac6bbdd1780e500c91854f677c86f3f0888fad3e62e61473ebfea7e",
-      bytes: 152290239,
+      file: "AIIGovernance-Setup-installer-v0.3.99.exe",
+      sha256: "44eb9a379a65fa025aa848eb6cce68851fa84f6c62a844ca9317cc1da4a094e0",
+      bytes: 152308537,
     },
     {
       platform: "Ubuntu / WSL x64",
-      file: "AIIGovernance-Setup-linux-x64-v0.3.98.tar.gz",
-      sha256: "701387c22fa5b722c92adcc4b532206311461579775b8c3fa93cee8e620a7aee",
-      bytes: 327451624,
+      file: "AIIGovernance-Setup-linux-x64-v0.3.99.tar.gz",
+      sha256: "f28c4f250290fa243d9a8394cc5bc772aba64f4df27490d984043de9c8aceb67",
+      bytes: 327478148,
     },
     {
       platform: "macOS Apple Silicon",
-      file: "AIIGovernance-Setup-macos-arm64-v0.3.98.zip",
-      sha256: "b3e1feae24ab3ae5fffaed28c67edd941ca4351b046d45eebf7f9a7028a509d7",
-      bytes: 105659700,
+      file: "AIIGovernance-Setup-macos-arm64-v0.3.99.zip",
+      sha256: "278acae9419d1ce635eec64329851f0d8c2b0299cc509b12e3220a70d914090c",
+      bytes: 105675469,
     },
     {
       platform: "macOS Intel",
-      file: "AIIGovernance-Setup-macos-x64-v0.3.98.zip",
-      sha256: "64be33933fe8cd78d4cf4f933b81b67aed90bc34d0b546c77deebb71e422453e",
-      bytes: 104881906,
+      file: "AIIGovernance-Setup-macos-x64-v0.3.99.zip",
+      sha256: "c936048c2e1a6c5503635f122b373d0ec8a426d4263799f46b2ccce75fbedb93",
+      bytes: 104896845,
     },
   ],
   source: "github-release",
-  syncedAt: "2026-12-02T02:06:36Z",
+  syncedAt: "2026-12-02T06:56:47Z",
 };
 
 /** "0.3.53" → "v0.3.53" */

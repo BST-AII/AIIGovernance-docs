@@ -1,4 +1,4 @@
-import { Code, DocPage, Maintainer, Matrix, Note, ToolCall, ToolResult, pageHref } from "../doc-kit";
+import { Agent, Chat, Code, DocPage, Maintainer, Matrix, Note, ToolCall, ToolResult, You, pageHref } from "../doc-kit";
 
 /* 本页的流程、交付物、规矩都抄自 Wildskills 的 handoff/flow.json（main），
    服务说明和 Codex 规则抄自 handoff/server.py、安装器 core/codex_wire.py。
@@ -85,10 +85,11 @@ export const handoff: DocPage = {
 4. skill 是最低质量要求，不代替评审。skill 里写飞书、连设备、跑程序的步骤，照 skill 自己的规矩先问用户。
 5. 技能列表里没有返回的 skill 时，读返回的 SKILL.md 路径照做。
 6. 交付物做完以后，问用户要不要把这次流转登记到数据中台。用户说要，就用 aiigovernance-records 的 manage_handoff_events 登记（action=register）：节点、交付物、skill 和版本照 handoff_skill_for 返回的 record 填，项目和模块问用户；写之前把各项列给用户，用户说是才写。用户问「我经过了哪些流转」，也用它查（action=list）。`}</Code>
-        <p>Codex 只看服务说明不会照着做（2026-11 在 Codex 上实测过），所以本机有 Codex 时，安装器还在 <code>~/.codex/AGENTS.md</code> 里写一段规则，用自己的 <code>AIIG-HANDOFF</code> 标记，卸载时只摘这一段：</p>
+        <p>Codex 只看服务说明不会照着做（2026-11 在 Codex 上实测过），所以本机有 Codex 时，安装器还在 <code>~/.codex/AGENTS.md</code> 里写一段规则，用自己的 <code>AIIG-HANDOFF</code> 标记，卸载时只摘这一段。下面是 0.3.99 的原文：</p>
         <Code>{`# 研发流转
 
-要写或检查研发交付物（方案评审文档、根因分析报告、部署风险评估、优化自测报告、算法自测报告、IQ 评测报告）时，先调 aiig-handoff 的 handoff_skill_for，按返回的 SKILL.md 路径读 skill 照做；问流程用 handoff_flow，问技能装没装用 handoff_check。交付物做完问用户要不要登记流转，要就用 aiig-records 的 manage_handoff_events，写前列清单等用户说是。`}</Code>
+要写、改或检查研发交付物（需求文档、方案评审文档、根因分析报告、部署风险评估、优化自测报告、算法自测报告、IQ 评测报告、性能测试、版本归档）时，先调 aiig-handoff 的 handoff_skill_for，按返回的 SKILL.md 路径读 skill 照做；返回「暂无 skill」就按返回的模板写，不要换用别的 skill。问流程用 handoff_flow，问技能装没装用 handoff_check。交付物做完问用户要不要登记流转，要就用 aiig-records 的 manage_handoff_events，写前列清单等用户说是。`}</Code>
+        <p>0.3.98 的这段只列了 6 个交付物，没有需求文档、性能测试、版本归档。实测说「写个需求文档」时，Codex 没查流转，去用了别的通用技能。0.3.99 起列全，重跑一次安装器这一段就换成新的，这段以外的内容不动。</p>
       </>,
     },
     {
@@ -105,7 +106,51 @@ export const handoff: DocPage = {
           ]}
         />
         <p><b>匹配交付物的规则写死在服务里，不靠 AI 猜：</b>先去掉空格和标点、统一大小写，和每个交付物的名字、别名、技能名比，一样就是它；没有一样的，再看是不是互相包含。对得上的只有一个就返回这一个；对得上好几个就返回候选，AI 要问你选哪个；一个都没对上就列出全部交付物名字。</p>
-        <Note title="不是每次都一定先查流转">服务说明和技能描述都是给 AI 的提示，AI 大多会照做，但不保证每次。你的话正好对上某个技能的描述时（比如「优化自测报告」本来就写在 algo-opt-selftest 的描述里），AI 可能跳过流转服务直接用这个技能。交付物的质量一样由技能保证，少的是模板链接和「交给谁、要满足什么」的提醒；想要这些，接着问一句「按流转交出去要满足什么」。</Note>
+        <Note title="不是每次都一定先查流转">服务说明和技能描述都是给 AI 的提示，AI 大多会照做，但不保证每次。2026-12-02 实测：Claude Code 和 Codex 各开 10 个新会话，每次说一句话、不点技能名，两边都是 9 句调了流转服务。你的话正好对上某个技能的描述时（比如「优化自测报告」本来就写在 algo-opt-selftest 的描述里），AI 可能先进技能、后查流转，也可能跳过流转服务。交付物的质量一样由技能保证，少的是模板链接和「交给谁、要满足什么」的提醒；想要这些，接着问一句「按流转交出去要满足什么」。</Note>
+      </>,
+    },
+    {
+      id: "chat", title: "对话示例",
+      body: <>
+        <p>下面四段是 2026-12-02 的真实对话（节选），用的是装了「只装数据工具」和技能库的机器。每段都是新开的 Claude Code 会话，说一句话、不点技能名。本机路径、负责人和飞书链接换成了占位。Codex 的走法一样：先调 <code>aiig-handoff</code> 的工具，再去读返回的 <code>SKILL.md</code>。</p>
+        <Chat title="出一份优化自测报告">
+          <You>这版优化完了，出个优化自测报告</You>
+          <ToolCall tool="handoff_skill_for" args="deliverable：优化自测报告" />
+          <ToolCall tool="Skill" args="algo-opt-selftest" />
+          <Agent>
+            <p>按团队流程，优化自测报告要用 <code>algo-opt-selftest</code> 技能来出（v2.4.1）。当前工作目录是空的，所以这是第一次在这里跑。开测之前要先跟你确认几项信息：这些没法从设备或代码里推出来，猜错的话，10 轮耗时和 10 轮内存测量就白跑了。</p>
+            <p>必填 6 项：仿真脚本路径、要测的进程名或包名、耗时关键字、bypass 命令、配置文件目录、仿真输入图。建议一起给：算法 log 路径、算法库版本号和对比的基线版本号、产品名……</p>
+          </Agent>
+        </Chat>
+        <Chat title="没有技能的交付物：需求文档">
+          <You>写个需求文档</You>
+          <ToolCall tool="handoff_skill_for" args="deliverable：需求文档" />
+          <Agent>
+            <p>我查了公司的流程：需求文档是第一个环节，在每个需求开始前写，写完交给「解决方案」环节。交出去之前要先在 PDM 会议上对齐。这类文档没有专门的生成工具，按团队模板写：需求文档--【ZoomSR 2026H2】（飞书链接）。</p>
+            <p>请告诉我下面几点，有大概的就行，缺的我先留空标出来：做什么、为什么做、目标和验收标准、限制条件、写成什么形式。</p>
+          </Agent>
+        </Chat>
+        <Chat title="问流程：下一步交给谁">
+          <You>算法自测做完了，下一步交给谁</You>
+          <ToolCall tool="handoff_flow" args="node：算法自测；node：IQ 评测" />
+          <Agent>
+            <p>算法自测之后交给 IQ 评测，这个节点由 IQ 和测试两个职能负责。交出去之前要满足两条（流程原文）：</p>
+            <ol>
+              <li>每个 milestone 都要设一个中间版本，并交一份算法自测报告（模板：算法自测报告 - [算法名称]（日期））。</li>
+              <li>报告的「整体结论」要选通过或有条件通过，「流转IQ」要选流转。这些表单不填，<code>alg-selftest-report</code> 不让导出。</li>
+            </ol>
+            <p>整体结论是「打回」或「需再测」时，要退回解决方案节点。IQ 评测那边会用 <code>iq-report-title-completeness-check</code> 检查七个必查标题，检查通过、并且至少问过 3 个使用人后，才进入「验收与归档」。</p>
+          </Agent>
+        </Chat>
+        <Chat title="技能怎么不出来">
+          <You>我输入 /tech-review-doc 怎么不出来</You>
+          <ToolCall tool="handoff_check" args="（不用参数）" />
+          <Agent>
+            <p>这个 skill 本身装好了，版本 0.2.0，和技能库里的版本一致。最可能的原因：你输入命令的那个窗口，是在装之前打开的，已经开着的会话要重新打开才会读到新加的 skill。把那个窗口关掉重开，再输入 <code>/tech-review-doc</code>。</p>
+            <p>另外，检查时还发现 3 个 skill 用的是个人目录里的旧副本，不是技能库里的新版，例如 bst-code-review 现在用的是 1.3.0，技能库里是 2.4.4。修复方法：重跑安装器，在完成页勾选把这几份旧副本挪到备份目录。</p>
+          </Agent>
+        </Chat>
+        <p>做完交付物要登记流转的，见下一节和<a href={pageHref("data-web") + "#handoffs"}>网页上的「流转记录」</a>。</p>
       </>,
     },
     {
@@ -180,6 +225,7 @@ export const handoff: DocPage = {
         <ul>
           <li>安装器装完，完成页会列出个人目录里和技能库同名（或者用的是飞书时期的旧名）、又不是安装器放的目录，带它的版本和技能库的版本。</li>
           <li>每行一个勾选框，默认都不勾。勾了的挪到同级的 <code>skills-backup</code> 文件夹（例如 <code>~/.claude/skills-backup/tech-review-doc-20261202</code>），不删除；要恢复就挪回去。</li>
+          <li>0.3.99 起，装了「只装数据工具」技能库的机器，挪完马上换成技能库那份。0.3.98 上挪过、技能不见了的，装 0.3.99 重跑一次「只装数据工具」就补上。只装过项目的机器，挪完以后项目里用的是项目技能库那份。</li>
           <li>不能在原目录里改个文件夹名了事：Claude Code 按 <code>SKILL.md</code> 里写的名字认，改了文件夹名照样加载。</li>
         </ul>
         <p>还不行，按顺序查：安装器版本；<code>.mcp.json</code> 或用户级配置里有没有 <code>aiigovernance-handoff</code>；Claude Code 第一次问的时候选没选启用。</p>
