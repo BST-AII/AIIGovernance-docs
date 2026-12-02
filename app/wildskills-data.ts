@@ -514,7 +514,7 @@ export const wildSkills: WildSkill[] = [
   },
   {
     "name": "gpt-image-edit",
-    "description": "调 pikso 的 gpt-image-2 图像编辑接口做图生图（一张图 + 提示词 → 一张新图），主要用来批量修复人脸 crop、造 FaceSR 的 GT：画质很差的人脸用提示词 p02，较清晰的人脸用 p03；通用场景照片偏清理用 p06、偏增强用 p07；用户也可以给新提示词。负责：选提示词、单张试图、整个目录批量出图（并发、按内容去重、断点续跑、逐张日志）、可选的眉毛去白点后处理（despeck）、整理成 GT 目录（每张原图对应一个同名 .png 和 .prompt.txt，外加提示词原文和 source_manifest.csv）、核对、估算耗时、接口报错和故障排查。用户说「用 p02 / p03 修复这个目录」「用 gpt 修一下这些图」「这个提示词保存好，用它修这批图」「图生图」「gpt-image-2」「pikso」「出 GT」「造 GT」「跑一批 gpt 修复」「换 flare / sunburst 模型试试」「接口是不是挂了」「502 了」「眉毛里有白点/亮点」「despeck」「去斑点」时使用，即使没提 skill 名字也用它。不负责：判断修复效果好坏（交给用户看图）、不带输入图的文生图。",
+    "description": "调 pikso 的 gpt-image 图像编辑接口（默认模型 gpt-image-2.5-sunburst，也能用 gpt-image-2 / 2.5-flare）做图生图（一张图 + 提示词 → 一张新图），主要用来批量修复人脸 crop、造 FaceSR 的 GT：画质很差的人脸用提示词 p02，较清晰的人脸用 p03；通用场景照片偏清理用 p06、偏增强用 p07；用户也可以给新提示词。负责：选提示词、单张试图、整个目录批量出图（并发、按内容去重、断点续跑、逐张日志）、可选的眉毛去白点后处理（despeck）、整理成 GT 目录（每张原图对应一个同名 .png 和 .prompt.txt，外加提示词原文和 source_manifest.csv）、核对、估算耗时、接口报错和故障排查。用户说「用 p02 / p03 修复这个目录」「用 gpt 修一下这些图」「这个提示词保存好，用它修这批图」「图生图」「gpt-image-2」「pikso」「出 GT」「造 GT」「跑一批 gpt 修复」「换 flare / sunburst 模型试试」「接口是不是挂了」「502 了」「眉毛里有白点/亮点」「despeck」「去斑点」时使用，即使没提 skill 名字也用它。不负责：判断修复效果好坏（交给用户看图）、不带输入图的文生图。",
     "category": "data",
     "path": "skills/data/gpt-image-edit/SKILL.md",
     "href": "https://github.com/BST-AII/Wildskills/blob/main/skills/data/gpt-image-edit/SKILL.md"
