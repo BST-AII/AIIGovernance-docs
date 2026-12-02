@@ -5,6 +5,7 @@ import { basePath, domesticMirrorHref, pageHref, type DocPage } from "./doc-kit"
 import { DocsControls, type NavGroup, type SearchEntry } from "./docs-controls";
 import { installation, overview, robot } from "./content/getting-started";
 import { architecture, laws, skills, usage } from "./content/framework";
+import { handoff } from "./content/handoff";
 import { dataAgent, dataWeb } from "./content/data-tutorials";
 import { dataTransfer } from "./content/data-transfer";
 import { account, consolePage, dataPlatform, dataReview, mcp } from "./content/platform";
@@ -13,7 +14,7 @@ import { releases } from "./content/reference";
 
 const pages: Record<string, DocPage> = {
   overview, installation, robot,
-  architecture, laws, skills, usage,
+  architecture, laws, skills, handoff, usage,
   console: consolePage, account, mcp, data: dataPlatform, "data-web": dataWeb, "data-agent": dataAgent, "data-review": dataReview,
   "data-transfer": dataTransfer,
   upgrade, uninstall, troubleshooting,
@@ -27,7 +28,7 @@ const groups = ["快速开始", "使用指南", "管理平台", "维护", "参�
 /* 左侧栏与上下翻页共用这一份顺序。 */
 const order = [
   "overview", "installation", "robot",
-  "usage", "architecture", "laws", "skills",
+  "usage", "architecture", "laws", "skills", "handoff",
   "console", "account", "mcp", "data", "data-web", "data-agent", "data-review", "data-transfer",
   "upgrade", "uninstall", "troubleshooting",
   "releases",

@@ -74,7 +74,7 @@ export const skills: DocPage = {
   sections: [
     {
       id: "location", title: "Skills 安装在哪里",
-      body: <p>技能库挂载在 <code>.governance/Wildskills</code>，安装器再把可用 Skill 接入 <code>.claude/skills/</code>。目标项目保留自己的版本钉定，不依赖全局安装。</p>,
+      body: <><p>技能库挂载在 <code>.governance/Wildskills</code>，安装器再把可用 Skill 接入 <code>.claude/skills/</code>。目标项目保留自己的版本钉定，不依赖全局安装。</p><p>v0.3.98 起，「只装数据工具」勾上「同时装 Wildskills 技能库」时，技能链进个人目录 <code>~/.claude/skills</code>（有 Codex 时还有 <code>~/.agents/skills</code>），在任意目录都能用，见<a href={pageHref("data") + "#data-only"}>只装数据工具</a>。研发流转里每个交付物该用哪个技能，见<a href={pageHref("handoff")}>研发流转与技能</a>。</p><Note title="同名时个人目录优先">个人目录 <code>~/.claude/skills</code> 里有同名技能时，Claude Code 先用个人目录的。以前照飞书说明页拷进去的旧版会一直压住技能库的新版；安装器装完会列出这些旧副本，勾了挪到 <code>skills-backup</code>。</Note></>,
     },
     {
       id: "discovery", title: "如何发现 Skill",

@@ -294,6 +294,7 @@ export const dataPlatform: DocPage = {
             [<code key="t">list_review_notes</code>, "读评审备注（v0.3.81 起）", "项目成员"],
             [<code key="t">open_review_viewer</code>, "把选中的样本从 NAS 拷到本机并打开查看器。先报方案，你点头才拷（v0.3.81 起）", "项目成员"],
             [<code key="t">close_review_viewer</code>, "关掉本机查看器，可以顺带清缓存（v0.3.81 起）", "本机"],
+            [<code key="t">manage_handoff_events</code>, <>登记、撤回、查流转记录：交付物做完登记到模块下，问「我经过了哪些流转」也用它（v0.3.98 起），见<a key="a" href={pageHref("handoff") + "#register"}>研发流转与技能</a></>, "登记要负责人、成员；查看项目成员"],
           ]}
         />
         <ul>
@@ -338,13 +339,22 @@ export const dataPlatform: DocPage = {
           <li>填 GitHub 用户名，按页面上的授权码完成授权。公司服务器核验你是 BST-AII 成员后，工具写进 Claude Code 和 Codex 的用户级配置。</li>
           <li>装完后，在任意目录新开一个会话就能用，工具与完整安装相同。可以先说一句「我想看数据对比」，见<a href={pageHref("data-review")}>查看数据和结果对比</a>。</li>
           <li>再运行一次就是升级。本机已经注册过的，不再弹授权。</li>
-          <li>同一页有「卸载数据工具」：删掉两处用户级配置，本机身份保留。</li>
+          <li>同一页有「卸载数据工具」：删掉两处用户级配置，本机身份保留。v0.3.98 起也摘掉技能链接和流转服务；挪到 <code>skills-backup</code> 的旧副本不动。</li>
         </ul>
+        <p><b>v0.3.98 起可以同时装 Wildskills 技能库。</b>页面上多了一个勾选框「同时装 Wildskills 技能库」，默认勾上。勾了就：</p>
+        <ul>
+          <li>把公司的全部技能（版本与治理那一组离开治理框架用不了，不装）链进个人技能目录 <code>~/.claude/skills</code>，本机有 Codex 时也链进 <code>~/.agents/skills</code>，在任意目录都能用。</li>
+          <li>写上用户级的研发流转服务，AI 由此知道每个交付物用哪个技能、交给谁，见<a href={pageHref("handoff")}>研发流转与技能</a>。</li>
+          <li>技能库跟着安装包走，以后重跑一次「只装数据工具」就是升级。</li>
+        </ul>
+        <Figure src="screenshots/installer/data_tools.png" alt="「只装数据工具」页：将写入的内容列表最后一条写着勾了技能库时会链进个人技能目录、写流转服务；下面是默认勾上的「同时装 Wildskills 技能库」勾选框和说明" caption="「只装数据工具」页的技能库勾选框（v0.3.98 起），默认勾上。" source="installer-stub" />
+        <p><b>个人目录里的旧副本。</b>以前照飞书说明页把技能拷进 <code>~/.claude/skills</code> 的，同名时 Claude Code 先用这份旧的，技能库的链接也放不进去。装完以后完成页会列出这些目录，带它的版本和技能库的版本，每行一个勾选框，默认都不勾；勾了的挪到同级的 <code>skills-backup</code> 文件夹，不删除。你自己放的、名字不一样的技能不受影响。</p>
         <Matrix
           head={["写入位置", "内容"]}
           rows={[
-            ["Claude Code 用户级配置", <>用 <code key="c">claude mcp add-json --scope user</code> 写入 <code key="n">aiigovernance-records</code></>],
-            ["Codex 用户级配置", <><code key="p">~/.codex/config.toml</code> 中 <code key="n">aiig-records</code> 一段（本机有 Codex 时）</>],
+            ["Claude Code 用户级配置", <>用 <code key="c">claude mcp add-json --scope user</code> 写入 <code key="n">aiigovernance-records</code>；勾了技能库时再写 <code key="h">aiigovernance-handoff</code></>],
+            ["Codex 用户级配置", <><code key="p">~/.codex/config.toml</code> 中 <code key="n">aiig-records</code> 一段（本机有 Codex 时）；勾了技能库时再加 <code key="h">aiig-handoff</code> 一段，<code key="a">~/.codex/AGENTS.md</code> 加一段「研发流转」规则</>],
+            ["个人技能目录（勾了技能库时）", <><code key="c">~/.claude/skills</code>，有 Codex 时还有 <code key="a">~/.agents/skills</code>：每个技能一个链接，指向本机的技能库。只替换安装器自己放的链接，别的同名目录不碰</>],
             ["本机身份目录", "设备身份与登录状态"],
           ]}
         />
@@ -717,7 +727,8 @@ export const mcp: DocPage = {
         <p>用法就是正常说话。想让 Agent 先查已有知识，直接要求即可：</p>
         <Code>{`先检索我们内部关于 Relay 死信重试的已有知识，再决定这次怎么改。`}</Code>
         <p>也可以点名某个具体工具，例如「用 knowledge_status 看看这个项目回流到哪一步了」。</p>
-        <p>同一个服务里还有数据平台的 11 个工具（查项目、登记数据集等），见<a href={pageHref("data")}>使用数据平台</a>。</p>
+        <p>同一个服务里还有数据平台的工具（查项目、登记数据、看图对比、收发、流转记录等），见<a href={pageHref("data")}>使用数据平台</a>。</p>
+        <p>v0.3.98 起，项目里还会多接一个本机服务 <code>aiigovernance-handoff</code>（研发流转）：告诉 AI 公司研发怎么流转、每个交付物用哪个技能，见<a href={pageHref("handoff")}>研发流转与技能</a>。</p>
       </>,
     },
     {

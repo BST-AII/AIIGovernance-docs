@@ -16,6 +16,9 @@
  *   AIIG_INSTALLER_GUI  安装器 gui 目录，默认按仓库同级目录探测
  *   AIIG_CHROME         浏览器可执行文件（默认自动探测）
  *   AIIG_SHOTS_OUT      输出目录，默认 public/screenshots/installer
+ *   AIIG_SHOTS_ONLY     只出一张。现在只认 data_tools：「只装数据工具」页从「将写入以下内容」截到「同时装
+ *                       Wildskills 技能库」勾选框（0.3.98 起），写 data_tools.png；别的图和
+ *                       manifest 不动
  */
 
 import { spawnSync } from "node:child_process";
@@ -45,6 +48,9 @@ const GUI_CANDIDATES = [
   resolve(repoRoot, "../.worktrees/aiig-060/installer/gui"),
   resolve(repoRoot, "../../.worktrees/aiig-060/installer/gui"),
 ].filter(Boolean);
+
+const ONLY = process.env.AIIG_SHOTS_ONLY ?? "";
+if (ONLY && ONLY !== "data_tools") throw new Error(`AIIG_SHOTS_ONLY 只认 data_tools，收到 ${ONLY}`);
 
 const OUT = process.env.AIIG_SHOTS_OUT
   ? new URL(`file:///${process.env.AIIG_SHOTS_OUT.replace(/\\/g, "/")}/`)
@@ -172,6 +178,40 @@ async function main() {
             ? `页面异常：\n${page.consoleErrors.slice(0, 5).join("\n")}`
             : "页面没有抛出异常，多半是静态服务没把 index.html 发出去。"),
       );
+    }
+
+    if (ONLY === "data_tools") {
+      if (!available.has("data_tools")) throw new CaptureError("这一版界面里没有「只装数据工具」页");
+      await page.evaluate(
+        "(function(){ window.__aiigShot.state = 'data_tools'; refreshState(); return true; })()",
+      );
+      await new Promise((done) => setTimeout(done, 700));
+      // 从「将写入以下内容」截到勾选框所在那一块，四周留 12 px。勾选框是 0.3.98 加的。
+      const clip = JSON.parse(await page.evaluate(`(() => {
+        const page = document.getElementById('page-data_tools');
+        const box = document.getElementById('in-data-tools-skills');
+        if (!page || !page.classList.contains('active') || !box) return 'null';
+        const end = box.closest('.box');
+        const start = page.querySelector('ul.report').closest('.box');
+        // 底部的安装日志是固定悬浮的，会盖住下半截；截图时先藏起来。
+        const dock = document.getElementById('terminal-wrap');
+        if (dock) dock.style.display = 'none';
+        // 缓存位置那一块要真机数据，假桥里是空的，空着就不截进去。
+        const cache = document.getElementById('data-tools-cache');
+        if (cache && !cache.textContent.trim()) cache.style.display = 'none';
+        start.scrollIntoView({ block: 'start' });
+        const a = start.getBoundingClientRect();
+        const b = end.getBoundingClientRect();
+        return JSON.stringify({ x: Math.max(0, Math.min(a.left, b.left) + window.scrollX - 12),
+          y: Math.max(0, a.top + window.scrollY - 12),
+          width: Math.max(a.right, b.right) - Math.min(a.left, b.left) + 24,
+          height: b.bottom - a.top + 24 });
+      })()`));
+      if (!clip) throw new CaptureError("「只装数据工具」页上没有技能库勾选框，界面可能改过，已中止");
+      const buffer = await page.screenshot({ clip });
+      await writeFile(new URL("data_tools.png", OUT), buffer);
+      process.stdout.write(`[screenshots] data_tools.png ${buffer.length} B（只出这一张，manifest 不动）\n`);
+      return;
     }
 
     for (const state of STATES) {
